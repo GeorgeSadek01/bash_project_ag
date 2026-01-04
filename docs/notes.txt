@@ -1,0 +1,54 @@
+mkdir -p stands for creating required parent dirs
+-z checks if variable is empty
+
+trap used to catch signals like Ctrl+C (SIGINT)
+
+check directory exists always in case of external deletion
+
+Using text for connection:
+		# Connect to DB
+		read -p "Enter database name to connect: (case sensitive)" db_name
+		# Check input is not empty and valid and exists
+		if [ -z "$db_name" ]; then
+			echo "Database name cannot be empty. Please enter a valid name."
+		elif [[ ! "$db_name" =~ ^[a-zA-Z][a-zA-Z0-9_]*$ ]]; then
+			echo "Database name is not valid. Enter a proper name."
+		elif [ ! -d "$DB_DIR/$db_name" ]; then
+			echo "Database '$db_name' does not exist."
+		# connect to DB 
+		else
+			echo "Connecting to database '$db_name'..."
+			# Export connected DB name for table.sh to use
+			export CONNECTED_DB="$db_name"
+			bash ./table.sh
+		fi
+		;;
+
+[[ ... ]]
+
+This is Bash’s advanced test construct (preferred over [ ... ]).
+Benefits:
+Safer with strings containing spaces
+Supports pattern matching (*)
+No need to quote variables as aggressively
+
+" ${databases[*]} "
+
+This expands the array databases into a single string.
+${databases[*]} → all elements of the array joined by spaces
+Leading and trailing spaces are added intentionally:
+" item1 item2 item3 "
+
+we use `source` to execute in the current shell not a subprocess
+
+PS3 used with select for prompt string instead of default "?# "
+
+|| logical OR operator in Bash conditional expressions
+			[[ "$confirm" =~ ^[yY]$ ]] || { echo "Deletion canceled."; break; }
+means if confirm matches y or Y continue else print Deletion canceled and break
+
+rm -rf -- "$DB_PATH"
+we use -- to signify end of options to rm command
+without it rm interprets -mydir as an option.
+to handle directory names starting with "-" safely
+Use -- whenever variables can contain filenames starting with -.
